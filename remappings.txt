@@ -1,0 +1,7 @@
+@interfaces/=src/interfaces/
+@contracts/=src/contracts/
+@voting/=src/contracts/Voting/
+@utils/=src/utils/
+@src/=src/
+forge-std/=lib/forge-std/src/
+
