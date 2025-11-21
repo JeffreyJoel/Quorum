@@ -18,14 +18,10 @@ contract QVFactory is IQVFactory {
     /// @notice Deploy a new QV Room contract
     /// @param _name The name of the room
     /// @param _description The description of the room
-    /// @param _entryKey The entry key for the room (will be hashed)
     /// @return roomAddress The address of the newly deployed room
-    function createRoom(string memory _name, string memory _description, string memory _entryKey)
-        external
-        returns (address roomAddress)
-    {
+    function createRoom(string memory _name, string memory _description) external returns (address roomAddress) {
         // Deploy new QVRoom contract
-        QVRoom newRoom = new QVRoom(_name, _description, _entryKey, msg.sender);
+        QVRoom newRoom = new QVRoom(_name, _description, msg.sender);
 
         roomAddress = address(newRoom);
 

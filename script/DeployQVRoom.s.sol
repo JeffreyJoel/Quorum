@@ -14,14 +14,15 @@ contract DeployQVRoom is Script {
     address public roomAddress;
 
     /// @notice Deploy a room using an existing factory
-    /// @dev Set FACTORY_ADDRESS, ROOM_NAME, ROOM_DESCRIPTION, and ENTRY_KEY in environment variables
+    /// @dev Set FACTORY_ADDRESS in environment variables, or optionally ROOM_NAME and ROOM_DESCRIPTION
     function run() public {
         // Get configuration from environment variables
         uint256 deployerPrivateKey = vm.envUint("PRIVATE_KEY");
         address factoryAddress = vm.envAddress("FACTORY_ADDRESS");
-        string memory roomName = vm.envString("ROOM_NAME");
-        string memory roomDescription = vm.envString("ROOM_DESCRIPTION");
-        string memory entryKey = vm.envString("ENTRY_KEY");
+
+        // Use env vars if set, otherwise use defaults
+        string memory roomName = vm.envOr("ROOM_NAME", string("Test Room"));
+        string memory roomDescription = vm.envOr("ROOM_DESCRIPTION", string("Test Room Description"));
 
         // Connect to existing factory
         factory = QVFactory(factoryAddress);
@@ -30,7 +31,7 @@ contract DeployQVRoom is Script {
         vm.startBroadcast(deployerPrivateKey);
 
         // Create room through factory
-        roomAddress = factory.createRoom(roomName, roomDescription, entryKey);
+        roomAddress = factory.createRoom(roomName, roomDescription);
 
         console.log("===========================================");
         console.log("Room deployed at:", roomAddress);
@@ -45,24 +46,50 @@ contract DeployQVRoom is Script {
         logRoomDetails(roomAddress);
     }
 
-    /// @notice Deploy a room with explicit parameters (for testing or manual deployment)
-    /// @param factoryAddress The address of the QVFactory contract
+    /// @notice Deploy a room with a specific factory address (no env vars needed)
+    /// @param factoryAddress The address of the deployed factory
     /// @param roomName The name of the room
     /// @param roomDescription The description of the room
-    /// @param entryKey The entry key for the room
-    function deployRoom(
-        address factoryAddress,
-        string memory roomName,
-        string memory roomDescription,
-        string memory entryKey
-    ) public returns (address) {
+    function runWithFactory(address factoryAddress, string memory roomName, string memory roomDescription)
+        public
+        returns (address)
+    {
         uint256 deployerPrivateKey = vm.envUint("PRIVATE_KEY");
 
         factory = QVFactory(factoryAddress);
 
         vm.startBroadcast(deployerPrivateKey);
 
-        roomAddress = factory.createRoom(roomName, roomDescription, entryKey);
+        roomAddress = factory.createRoom(roomName, roomDescription);
+
+        console.log("===========================================");
+        console.log("Room deployed at:", roomAddress);
+        console.log("Room name:", roomName);
+        console.log("Factory address:", factoryAddress);
+        console.log("===========================================");
+
+        vm.stopBroadcast();
+
+        logRoomDetails(roomAddress);
+
+        return roomAddress;
+    }
+
+    /// @notice Deploy a room with explicit parameters (for testing or manual deployment)
+    /// @param factoryAddress The address of the QVFactory contract
+    /// @param roomName The name of the room
+    /// @param roomDescription The description of the room
+    function deployRoom(address factoryAddress, string memory roomName, string memory roomDescription)
+        public
+        returns (address)
+    {
+        uint256 deployerPrivateKey = vm.envUint("PRIVATE_KEY");
+
+        factory = QVFactory(factoryAddress);
+
+        vm.startBroadcast(deployerPrivateKey);
+
+        roomAddress = factory.createRoom(roomName, roomDescription);
 
         console.log("===========================================");
         console.log("Room deployed at:", roomAddress);
@@ -78,16 +105,11 @@ contract DeployQVRoom is Script {
     /// @param factoryAddress The address of the QVFactory contract
     /// @param roomNames Array of room names
     /// @param roomDescriptions Array of room descriptions
-    /// @param entryKeys Array of entry keys
-    function deployMultipleRooms(
-        address factoryAddress,
-        string[] memory roomNames,
-        string[] memory roomDescriptions,
-        string[] memory entryKeys
-    ) public returns (address[] memory) {
-        require(
-            roomNames.length == roomDescriptions.length && roomNames.length == entryKeys.length, "Array length mismatch"
-        );
+    function deployMultipleRooms(address factoryAddress, string[] memory roomNames, string[] memory roomDescriptions)
+        public
+        returns (address[] memory)
+    {
+        require(roomNames.length == roomDescriptions.length, "Array length mismatch");
 
         uint256 deployerPrivateKey = vm.envUint("PRIVATE_KEY");
         factory = QVFactory(factoryAddress);
@@ -101,7 +123,7 @@ contract DeployQVRoom is Script {
         console.log("===========================================");
 
         for (uint256 i = 0; i < roomNames.length; i++) {
-            deployedRooms[i] = factory.createRoom(roomNames[i], roomDescriptions[i], entryKeys[i]);
+            deployedRooms[i] = factory.createRoom(roomNames[i], roomDescriptions[i]);
             console.log("Room", i + 1, "deployed at:", deployedRooms[i]);
             console.log("  Name:", roomNames[i]);
         }
@@ -116,17 +138,15 @@ contract DeployQVRoom is Script {
     }
 
     /// @notice Test deployment without private key
-    function runTest(
-        address factoryAddress,
-        string memory roomName,
-        string memory roomDescription,
-        string memory entryKey
-    ) public returns (address) {
+    function runTest(address factoryAddress, string memory roomName, string memory roomDescription)
+        public
+        returns (address)
+    {
         factory = QVFactory(factoryAddress);
 
         vm.startBroadcast();
 
-        roomAddress = factory.createRoom(roomName, roomDescription, entryKey);
+        roomAddress = factory.createRoom(roomName, roomDescription);
 
         console.log("===========================================");
         console.log("Test Room deployed at:", roomAddress);

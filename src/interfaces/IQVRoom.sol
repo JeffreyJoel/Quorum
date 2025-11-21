@@ -8,7 +8,6 @@ pragma solidity ^0.8.23;
 
 interface IQVRoom {
     /// Events ///
-
     /// @notice Emitted when a new voting session is created
     /// @param sessionId The ID of the created session
     /// @param name The name of the session
@@ -55,9 +54,6 @@ interface IQVRoom {
     event BaseCreditsUpdated(uint8 newBaseCredits);
 
     /// Errors ///
-
-    /// @notice Thrown when an invalid entry key is provided
-    error InvalidEntryKey();
 
     /// @notice Thrown when a user is not authorized to perform an action
     error NotAuthorized();

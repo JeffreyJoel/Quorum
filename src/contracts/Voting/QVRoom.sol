@@ -49,7 +49,6 @@ contract QVRoom is IQVRoom {
     /// State Variables ///
     string public name;
     string public description;
-    bytes32 public entryKeyHash;
     bool public active;
     address public creator;
     uint256 public createdAt;
@@ -79,10 +78,9 @@ contract QVRoom is IQVRoom {
         _;
     }
 
-    constructor(string memory _name, string memory _description, string memory _entryKey, address _creator) {
+    constructor(string memory _name, string memory _description, address _creator) {
         name = _name;
         description = _description;
-        entryKeyHash = keccak256(abi.encodePacked(_entryKey));
         active = true;
         creator = _creator;
         createdAt = block.timestamp;
@@ -100,13 +98,10 @@ contract QVRoom is IQVRoom {
         emit VoterRegistered(msg.sender, _matNumber);
     }
 
-    /// @notice Join the room using an entry key
-    /// @param _entryKey The entry key to access the room
-    function joinRoom(string memory _entryKey) external whenActive {
+    /// @notice Join the room
+    /// @dev Any registered voter can join the room
+    function joinRoom() external whenActive {
         if (!voters[msg.sender].isRegistered) revert VoterNotRegistered();
-
-        bytes32 providedKeyHash = keccak256(abi.encodePacked(_entryKey));
-        if (providedKeyHash != entryKeyHash) revert InvalidEntryKey();
 
         if (!authorizedVoters[msg.sender]) {
             authorizedVoters[msg.sender] = true;

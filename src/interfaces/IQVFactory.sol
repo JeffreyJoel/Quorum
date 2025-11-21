@@ -8,7 +8,6 @@ pragma solidity ^0.8.23;
 
 interface IQVFactory {
     /// Events ///
-
     /// @notice Emitted when a new room is deployed
     /// @param roomAddress The address of the newly deployed room
     /// @param creator The address that created the room
