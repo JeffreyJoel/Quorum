@@ -57,7 +57,7 @@ contract DeployQVRoom is Script {
         string memory entryKey
     ) public returns (address) {
         uint256 deployerPrivateKey = vm.envUint("PRIVATE_KEY");
-        
+
         factory = QVFactory(factoryAddress);
 
         vm.startBroadcast(deployerPrivateKey);
@@ -86,9 +86,7 @@ contract DeployQVRoom is Script {
         string[] memory entryKeys
     ) public returns (address[] memory) {
         require(
-            roomNames.length == roomDescriptions.length &&
-            roomNames.length == entryKeys.length,
-            "Array length mismatch"
+            roomNames.length == roomDescriptions.length && roomNames.length == entryKeys.length, "Array length mismatch"
         );
 
         uint256 deployerPrivateKey = vm.envUint("PRIVATE_KEY");
@@ -103,11 +101,7 @@ contract DeployQVRoom is Script {
         console.log("===========================================");
 
         for (uint256 i = 0; i < roomNames.length; i++) {
-            deployedRooms[i] = factory.createRoom(
-                roomNames[i],
-                roomDescriptions[i],
-                entryKeys[i]
-            );
+            deployedRooms[i] = factory.createRoom(roomNames[i], roomDescriptions[i], entryKeys[i]);
             console.log("Room", i + 1, "deployed at:", deployedRooms[i]);
             console.log("  Name:", roomNames[i]);
         }
@@ -149,7 +143,7 @@ contract DeployQVRoom is Script {
     /// @notice Log room details
     function logRoomDetails(address _roomAddress) internal view {
         QVRoom room = QVRoom(_roomAddress);
-        
+
         (
             string memory roomName,
             string memory roomDescription,
@@ -171,4 +165,3 @@ contract DeployQVRoom is Script {
         console.log("--------------------\n");
     }
 }
-

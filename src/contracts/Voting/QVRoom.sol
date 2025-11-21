@@ -54,13 +54,13 @@ contract QVRoom is IQVRoom {
     address public creator;
     uint256 public createdAt;
     uint256 public participantCount;
-    
+
     mapping(uint256 => VotingSession) public sessions;
     uint256 public sessionCount;
     mapping(address => bool) public authorizedVoters;
     mapping(address => Voter) public voters;
     mapping(address => Vote[]) public userVoteHistory;
-    
+
     uint8 public baseCredits = 100;
 
     /// Modifiers ///
@@ -79,19 +79,14 @@ contract QVRoom is IQVRoom {
         _;
     }
 
-    constructor(
-        string memory _name,
-        string memory _description,
-        string memory _entryKey,
-        address _creator
-    ) {
+    constructor(string memory _name, string memory _description, string memory _entryKey, address _creator) {
         name = _name;
         description = _description;
         entryKeyHash = keccak256(abi.encodePacked(_entryKey));
         active = true;
         creator = _creator;
         createdAt = block.timestamp;
-        
+
         // Auto-authorize room creator
         authorizedVoters[_creator] = true;
         participantCount = 1;
@@ -155,7 +150,7 @@ contract QVRoom is IQVRoom {
             Proposal storage newProposal = newSession.proposals[proposalId];
             newProposal.title = _proposals[i].title;
             newProposal.description = _proposals[i].description;
-            
+
             emit ProposalAdded(sessionId, proposalId, _proposals[i].description);
         }
 
@@ -166,11 +161,11 @@ contract QVRoom is IQVRoom {
     /// @param _sessionId The ID of the voting session
     /// @param _proposalIds Array of proposal IDs to vote on
     /// @param _credits Array of credits to spend on each proposal
-    function castVote(
-        uint256 _sessionId,
-        uint256[] memory _proposalIds,
-        uint256[] memory _credits
-    ) external whenActive onlyAuthorized {
+    function castVote(uint256 _sessionId, uint256[] memory _proposalIds, uint256[] memory _credits)
+        external
+        whenActive
+        onlyAuthorized
+    {
         VotingSession storage session = sessions[_sessionId];
 
         // Check session timing
@@ -209,12 +204,7 @@ contract QVRoom is IQVRoom {
 
             // Record vote in history
             userVoteHistory[msg.sender].push(
-                Vote({
-                    sessionId: _sessionId,
-                    proposalId: proposalId,
-                    credits: credits,
-                    timestamp: block.timestamp
-                })
+                Vote({sessionId: _sessionId, proposalId: proposalId, credits: credits, timestamp: block.timestamp})
             );
 
             emit VoteCast(msg.sender, _sessionId, proposalId, credits, voteWeight);
@@ -245,10 +235,7 @@ contract QVRoom is IQVRoom {
     /// @param _sessionId The session ID
     /// @param _voter The voter address
     /// @return The remaining credits
-    function getVoterCredits(
-        uint256 _sessionId,
-        address _voter
-    ) external view returns (uint256) {
+    function getVoterCredits(uint256 _sessionId, address _voter) external view returns (uint256) {
         return sessions[_sessionId].voterCredits[_voter];
     }
 
@@ -256,9 +243,7 @@ contract QVRoom is IQVRoom {
     /// @param _voter The voter address
     /// @return matNumber The matriculation number
     /// @return isRegistered Whether the voter is registered
-    function getVoterDetails(
-        address _voter
-    ) external view returns (string memory matNumber, bool isRegistered) {
+    function getVoterDetails(address _voter) external view returns (string memory matNumber, bool isRegistered) {
         Voter storage voter = voters[_voter];
         return (voter.matNumber, voter.isRegistered);
     }
@@ -266,9 +251,7 @@ contract QVRoom is IQVRoom {
     /// @notice Get vote history for a user
     /// @param _user The user address
     /// @return Array of votes cast by the user
-    function getUserVoteHistory(
-        address _user
-    ) external view returns (Vote[] memory) {
+    function getUserVoteHistory(address _user) external view returns (Vote[] memory) {
         return userVoteHistory[_user];
     }
 
@@ -282,9 +265,7 @@ contract QVRoom is IQVRoom {
     /// @return isActive Whether the session is active
     /// @return sessionCreator The address that created the session
     /// @return proposalCount The number of proposals in the session
-    function getSessionDetails(
-        uint256 _sessionId
-    )
+    function getSessionDetails(uint256 _sessionId)
         external
         view
         returns (
@@ -317,17 +298,10 @@ contract QVRoom is IQVRoom {
     /// @return title The title of the proposal
     /// @return proposalDescription The description of the proposal
     /// @return voteCount The number of votes received
-    function getProposalDetails(
-        uint256 _sessionId,
-        uint256 _proposalId
-    )
+    function getProposalDetails(uint256 _sessionId, uint256 _proposalId)
         external
         view
-        returns (
-            string memory title,
-            string memory proposalDescription,
-            uint256 voteCount
-        )
+        returns (string memory title, string memory proposalDescription, uint256 voteCount)
     {
         VotingSession storage session = sessions[_sessionId];
         Proposal storage proposal = session.proposals[_proposalId];
@@ -339,11 +313,11 @@ contract QVRoom is IQVRoom {
     /// @param _voter The voter address
     /// @param _proposalId The proposal ID
     /// @return The number of votes cast
-    function getVoterProposalVotes(
-        uint256 _sessionId,
-        address _voter,
-        uint256 _proposalId
-    ) external view returns (uint256) {
+    function getVoterProposalVotes(uint256 _sessionId, address _voter, uint256 _proposalId)
+        external
+        view
+        returns (uint256)
+    {
         if (_proposalId >= sessions[_sessionId].proposalCount) {
             revert InvalidProposalId();
         }
@@ -372,19 +346,11 @@ contract QVRoom is IQVRoom {
             uint256 roomSessionCount
         )
     {
-        return (
-            name,
-            description,
-            active,
-            creator,
-            createdAt,
-            participantCount,
-            sessionCount
-        );
+        return (name, description, active, creator, createdAt, participantCount, sessionCount);
     }
 
     /// Internal functions ///
-    
+
     /// @notice Calculate square root using Babylonian method
     /// @param y The number to calculate square root of
     /// @return z The square root
@@ -401,4 +367,3 @@ contract QVRoom is IQVRoom {
         }
     }
 }
-
